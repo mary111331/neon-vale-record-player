@@ -1,0 +1,18 @@
+{
+  "cover": [
+    {"src": "art/bridge.jpg", "caption": "The man under the one working lamp, Verity Street Bridge"},
+    {"src": "art/darkroom.jpg", "caption": "Chapter Three: the darkroom under the red safelight"},
+    {"src": "art/blue-star.jpg", "caption": "Chapter Eleven: split pea soup at the Blue Star Diner"},
+    {"src": "art/bridge-again.jpg", "caption": "Chapter Twenty-Three: the bridge again"}
+  ],
+  "records": [
+    [
+      {"src": "art/miles-camera.jpg", "caption": "Miles on the north walkway with the Nikon F3"},
+      {"src": "art/bridge.jpg", "caption": "The man under the one working lamp"}
+    ],
+    [
+      {"src": "art/umbrella.jpg", "caption": "The umbrella under the yellow light at the Hollis Street stairs"},
+      {"src": "art/bridge.jpg", "caption": "The man at the railing, hands wide apart"}
+    ]
+  ]
+}
