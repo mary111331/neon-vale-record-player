@@ -95,7 +95,7 @@ h1{font-family:var(--serif);font-weight:500;font-size:30px;margin:0 0 6px}
   </div>
 </div>
 
-<button class="allb" id="all" type="button"><i class="moon"></i><div><b>Play everything, on repeat</b><span>All seven chapters in a row, then from the start again until you stop it.</span><em>About 1 hr 54 min a round, no end</em></div></button>
+<button class="allb" id="all" type="button"><i class="moon"></i><div><b>Play everything, on repeat</b><span>All eight chapters in a row, then from the start again until you stop it.</span><em>About 2 hr 9 min a round, no end</em></div></button>
 
 <p class="group">The chapters</p>
 <div class="crate">
@@ -106,20 +106,21 @@ h1{font-family:var(--serif);font-weight:500;font-size:30px;margin:0 0 6px}
   <button class="sleeve" type="button" data-r="4"><i class="disc"></i><div><b>Chapter Five: The Archive</b><span>Told by Miles. A voicemail from Detective Vassos, the Kessel Building, and the bottom drawer he cannot close.</span><em>13:49, 9 sides</em></div></button>
   <button class="sleeve" type="button" data-r="5"><i class="disc"></i><div><b>Chapter Six: A Name in a Folder</b><span>Told by Mary. Calvin Reyes is named, an old case file in the basement, and a signature that leans into the wind.</span><em>18:57, 12 sides</em></div></button>
   <button class="sleeve" type="button" data-r="6"><i class="disc"></i><div><b>Chapter Seven: The Bottom Drawer</b><span>Told by Miles. Sudsy's laundromat, the Kessel certificate under the loupe, and the folders moved to the kitchen table.</span><em>17:05, 12 sides</em></div></button>
+  <button class="sleeve" type="button" data-r="7"><i class="disc"></i><div><b>Chapter Eight: What Dennis Said</b><span>Told by Mary. Terrence Bell's trial before Judge Okafor, and what her brother told her in the prison visiting room.</span><em>15:53, 11 sides</em></div></button>
 </div>
 </div>
 <audio id="player" preload="auto" playsinline></audio>
 <script>(()=>{
-const T=['Chapter One: The Witness with the Lens','Chapter Two: The Same Fall','Chapter Three: The Darkroom','Chapter Four: The Statement','Chapter Five: The Archive','Chapter Six: A Name in a Folder','Chapter Seven: The Bottom Drawer'];
-const SH=['The Witness with the Lens','The Same Fall','The Darkroom','The Statement','The Archive','A Name in a Folder','The Bottom Drawer'];
-const D=[[53.8,61.4,67.8,95.1,117.3,111.5,110.6,95.3,98.5,95.8,77.0,59.6],[94.1,109.8,105.2,90.1,86.9,97.5,58.5,98.5,99.4,108.6],[93.6,87.0,95.4,100.8,100.2,89.8,88.0,92.9,109.2,56.8],[119.0,95.6,103.2,107.5,104.1,95.2,107.8,105.7,69.4],[75.2,115.3,83.1,99.6,90.6,76.2,108.4,91.8,89.4],[107.4,104.7,98.9,76.9,113.0,102.2,99.0,82.8,88.9,97.2,92.2,74.2],[110.0,52.3,83.3,101.2,83.2,92.1,69.7,80.6,95.0,107.5,84.2,66.2]];
+const T=['Chapter One: The Witness with the Lens','Chapter Two: The Same Fall','Chapter Three: The Darkroom','Chapter Four: The Statement','Chapter Five: The Archive','Chapter Six: A Name in a Folder','Chapter Seven: The Bottom Drawer','Chapter Eight: What Dennis Said'];
+const SH=['The Witness with the Lens','The Same Fall','The Darkroom','The Statement','The Archive','A Name in a Folder','The Bottom Drawer','What Dennis Said'];
+const D=[[53.8,61.4,67.8,95.1,117.3,111.5,110.6,95.3,98.5,95.8,77.0,59.6],[94.1,109.8,105.2,90.1,86.9,97.5,58.5,98.5,99.4,108.6],[93.6,87.0,95.4,100.8,100.2,89.8,88.0,92.9,109.2,56.8],[119.0,95.6,103.2,107.5,104.1,95.2,107.8,105.7,69.4],[75.2,115.3,83.1,99.6,90.6,76.2,108.4,91.8,89.4],[107.4,104.7,98.9,76.9,113.0,102.2,99.0,82.8,88.9,97.2,92.2,74.2],[110.0,52.3,83.3,101.2,83.2,92.1,69.7,80.6,95.0,107.5,84.2,66.2],[91.1,82.1,100.4,106.3,92.7,79.8,92.7,74.2,88.9,100.2,44.8]];
 const S=D.map((d,i)=>d.map((_,k)=>'audio/ch'+(i+1)+'-'+String(k+1).padStart(2,'0')+'.mp3'));
 const P=document.getElementById('player'),N=T.length;
 const $=id=>document.getElementById(id),deck=$('deck'),play=$('play'),stop=$('stop'),next=$('next'),fill=$('fill'),bar=$('bar'),nt=$('nt'),nn=$('nn'),lt=$('lt'),ls=$('ls'),allb=$('all'),lab=$('lab'),art=$('art'),cap=$('cap');
 const sl=[...document.querySelectorAll('.sleeve')];
 let r=-1,p=0,all=false;
 /* Pictures: art/art.json lists them; if it is missing, art/cover.jpg, art/ch1.jpg to art/ch4.jpg are tried. Missing pictures are simply skipped. */
-let A={cover:[],rec:[[],[],[],[],[],[],[]]},shown=null,slide=0,timer=null;
+let A={cover:[],rec:[[],[],[],[],[],[],[],[]]},shown=null,slide=0,timer=null;
 const ok=src=>new Promise(res=>{const im=new Image();im.onload=()=>res(true);im.onerror=()=>res(false);im.src=src});
 const norm=x=>(Array.isArray(x)?x:x?[x]:[]).map(e=>typeof e==='string'?{src:e,caption:''}:{src:e.src,caption:e.caption||''});
 const keep=async l=>{const out=[];for(const e of l)if(await ok(e.src))out.push(e);return out};
