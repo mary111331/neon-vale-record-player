@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neon Vale, read aloud</title>
+<style>
+.deck{position:relative;margin:18px 0 10px;padding:22px 18px 18px;border-radius:18px;background:radial-gradient(120% 90% at 85% 0%,rgba(255,196,120,.22),transparent 55%),linear-gradient(160deg,#2a2622,#151311);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);overflow:hidden;color:#efe6da}
+.deck:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background:repeating-linear-gradient(105deg,transparent 0 9px,rgba(200,220,255,.5) 9px 10px,transparent 10px 23px);animation:rain 1.1s linear infinite}
+@keyframes rain{from{background-position:0 0}to{background-position:-46px 120px}}
+.stage{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:0 auto}
+.platter{position:absolute;inset:0;border-radius:50%;background:#0b0b0b;box-shadow:0 0 0 6px #3a332c,0 6px 18px rgba(0,0,0,.6)}
+.vinyl{position:absolute;inset:4%;border-radius:50%;background:radial-gradient(circle,transparent 30%,rgba(255,255,255,.05) 31%,transparent 32%),repeating-radial-gradient(circle,#111 0 2px,#1c1c1c 2px 3px);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transform:scale(.92);transition:opacity .5s,transform .5s}
+.vinyl:after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 20%,rgba(255,220,170,.10) 25%,transparent 32% 70%,rgba(255,220,170,.07) 75%,transparent 80%)}
+.deck.loaded .vinyl{opacity:1;transform:scale(1)}
+.deck.playing .vinyl{animation:spin 1.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.label{width:36%;aspect-ratio:1;border-radius:50%;background:#d9cbb6;color:#2a2018;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:var(--serif);font-size:12px;line-height:1.15;padding:10px;box-sizing:border-box;position:relative;z-index:1}
+.label small{font-family:var(--mono);font-size:9px;opacity:.7;margin-top:3px}
+
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--serif);color:#a99c8c;font-size:15px;padding:30%;pointer-events:none}
+.deck.loaded .empty{display:none}
+.arm{position:absolute;top:-4%;right:-6%;width:12%;height:72%;transform-origin:50% 8%;transform:rotate(-24deg);transition:transform .9s ease;pointer-events:none;z-index:2}
+.arm:before{content:"";position:absolute;top:0;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#8d8379;box-shadow:inset 0 0 0 5px #5f574f}
+.arm:after{content:"";position:absolute;top:13px;left:50%;width:4px;height:88%;margin-left:-2px;background:linear-gradient(#cfc6bb,#9a9087);border-radius:2px}
+.arm i{position:absolute;bottom:-2%;left:50%;width:12px;height:20px;margin-left:-6px;background:#c9bfb4;border-radius:2px;z-index:1}
+.deck.playing .arm,.deck.paused .arm{transform:rotate(8deg)}
+.lamp{position:absolute;top:10px;left:14px;width:10px;height:10px;border-radius:50%;background:#4a4038}
+.deck.playing .lamp{background:#ffbf6e;box-shadow:0 0 12px 3px rgba(255,180,90,.6)}
+.now{text-align:center;margin-top:16px;min-height:44px}
+.now b{font-family:var(--serif);font-size:19px;font-weight:500;display:block}
+.now span{font-family:var(--mono);font-size:11px;color:#a99c8c}
+.bar2{height:4px;border-radius:2px;background:rgba(255,255,255,.12);margin:12px 4px 4px;position:relative;cursor:pointer;touch-action:none}
+.bar2 i{position:absolute;left:0;top:0;bottom:0;width:0;background:#e9d9c2;border-radius:2px}
+.ctrls{display:flex;justify-content:center;gap:14px;margin-top:12px}
+.ctrls button{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#efe6da;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ctrls button.main{width:64px;height:64px;background:#e9d9c2;color:#1a1612;border:0;font-size:22px}
+.ctrls button:disabled{opacity:.35}
+.crate{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.sleeve{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:12px;border-radius:14px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+.sleeve .disc{flex:none;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle,#d9cbb6 0 26%,#151311 27% 29%,transparent 30%),repeating-radial-gradient(circle,#111 0 2px,#222 2px 3px)}
+.sleeve.on{border-color:var(--ink)}
+.sleeve.on .disc{animation:spin 1.8s linear infinite}
+.sleeve b{display:block;font-family:var(--serif);font-weight:500;font-size:17px}
+.sleeve span{display:block;font-size:13px;color:var(--muted);line-height:1.35}
+.sleeve em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.allb{display:flex;align-items:center;gap:14px;text-align:left;width:100%;margin:6px 0 18px;padding:14px 12px;border-radius:14px;border:1px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;font:inherit}.allb .moon{flex:none;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 64% 38%,var(--card) 0 34%,transparent 35%),#d9cbb6}.allb b{display:block;font-family:var(--serif);font-weight:500;font-size:17px}.allb span{display:block;font-size:13px;color:var(--muted);line-height:1.35}.allb em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--muted)}.allb.on .moon{box-shadow:0 0 14px 3px rgba(255,190,110,.55)}
+</style>
+<style>
+:root{--ground:#14110f;--card:#1f1b18;--ink:#efe6da;--muted:#a99c8c;--rule:#3a332c;--serif:Georgia,"Times New Roman",serif;--sans:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,Menlo,monospace}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans)}
+.wrap{max-width:560px;margin:0 auto;padding:24px 16px 48px}
+h1{font-family:var(--serif);font-weight:500;font-size:30px;margin:0 0 6px}
+.kicker,.updated{color:var(--muted);font-size:13px;margin:2px 0}
+.updated{font-family:var(--mono);font-size:11px}
+.lede{font-size:16px;line-height:1.45;margin:14px 0}
+.group{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:22px 0 8px}
+</style>
+<style>
+.art{position:relative;margin:16px 0 0;border-radius:16px;overflow:hidden;background:#0d0b0a;aspect-ratio:3/2;display:none;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.art.has{display:block}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease}
+.art img.show{opacity:1}
+.art figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 14px 10px;font-family:var(--serif);font-size:14px;color:#efe6da;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.art figcaption:empty{display:none}
+.label{background-size:cover;background-position:center}
+.label.pic{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.sleeve .disc{background-size:cover,auto;background-position:center}
+.sleeve .disc.pic{border-radius:10px;box-shadow:0 0 0 2px #3a332c}
+.sleeve.on .disc.pic{animation:none;box-shadow:0 0 0 2px var(--ink)}
+</style>
+</head>
+<body><div class="wrap">
+<h1>Neon Vale</h1>
+<p class="kicker">The novel, read aloud by Miles</p>
+<p class="updated">Saved Dec 17, 2026</p>
+<p class="lede">Rain on the Verity Street Bridge, a camera, a runner, and a man at the railing. Tap a chapter to hear it, or play everything on repeat.</p>
+
+<figure class="art" id="art"><figcaption id="cap"></figcaption></figure>
+
+<div class="deck" id="deck">
+  <span class="lamp"></span>
+  <div class="stage">
+    <div class="platter"></div>
+    <div class="vinyl" id="vinyl"><div class="label" id="lab"><span id="lt"></span><small id="ls"></small></div></div>
+    <div class="empty">Choose a chapter below</div>
+    <div class="arm"><i></i></div>
+  </div>
+  <div class="now"><b id="nt">Nothing playing</b><span id="nn">Rain on the bridge</span></div>
+  <div class="bar2" id="bar"><i id="fill"></i></div>
+  <div class="ctrls">
+    <button id="stop" type="button" aria-label="Stop" disabled>&#9632;</button>
+    <button id="play" class="main" type="button" aria-label="Play" disabled>&#9654;</button>
+    <button id="next" type="button" aria-label="Next side" disabled>&#9197;</button>
+  </div>
+</div>
+
+<button class="allb" id="all" type="button"><i class="moon"></i><div><b>Play everything, on repeat</b><span>Both chapters in a row, then from the start again until you stop it.</span><em>About 33 min a round, no end</em></div></button>
+
+<p class="group">The chapters</p>
+<div class="crate">
+  <button class="sleeve" type="button" data-r="0"><i class="disc"></i><div><b>Chapter One: The Witness with the Lens</b><span>Told by Miles. Neon in the river, a Nikon F3, and the man under the one working lamp.</span><em>17:23, 12 sides</em></div></button>
+  <button class="sleeve" type="button" data-r="1"><i class="disc"></i><div><b>Chapter Two: The Same Fall</b><span>Told by Mary. The night run, the word "Hey", an umbrella under the yellow light.</span><em>15:48, 10 sides</em></div></button>
+</div>
+</div>
+<audio id="player" preload="auto" playsinline></audio>
+<script>(()=>{
+const T=['Chapter One: The Witness with the Lens','Chapter Two: The Same Fall'];
+const SH=['The Witness with the Lens','The Same Fall'];
+const D=[[53.8,61.4,67.8,95.1,117.3,111.5,110.6,95.3,98.5,95.8,77.0,59.6],[94.1,109.8,105.2,90.1,86.9,97.5,58.5,98.5,99.4,108.6]];
+const S=D.map((d,i)=>d.map((_,k)=>'audio/ch'+(i+1)+'-'+String(k+1).padStart(2,'0')+'.mp3'));
+const P=document.getElementById('player'),N=T.length;
+const $=id=>document.getElementById(id),deck=$('deck'),play=$('play'),stop=$('stop'),next=$('next'),fill=$('fill'),bar=$('bar'),nt=$('nt'),nn=$('nn'),lt=$('lt'),ls=$('ls'),allb=$('all'),lab=$('lab'),art=$('art'),cap=$('cap');
+const sl=[...document.querySelectorAll('.sleeve')];
+let r=-1,p=0,all=false;
+/* Pictures: art/art.json lists them; if it is missing, art/cover.jpg, art/ch1.jpg and art/ch2.jpg are tried. Missing pictures are simply skipped. */
+let A={cover:[],rec:[[],[]]},shown=null,slide=0,timer=null;
+const ok=src=>new Promise(res=>{const im=new Image();im.onload=()=>res(true);im.onerror=()=>res(false);im.src=src});
+const norm=x=>(Array.isArray(x)?x:x?[x]:[]).map(e=>typeof e==='string'?{src:e,caption:''}:{src:e.src,caption:e.caption||''});
+const keep=async l=>{const out=[];for(const e of l)if(await ok(e.src))out.push(e);return out};
+const show=list=>{if(!list.length){if(!A.cover.length&&!A.rec.some(x=>x.length))art.classList.remove('has');return}
+ art.classList.add('has');shown=list;slide=0;paint();clearInterval(timer);if(list.length>1)timer=setInterval(()=>{slide=(slide+1)%shown.length;paint()},20000)};
+const paint=()=>{const e=shown[slide];let im=[...art.querySelectorAll('img')].find(x=>x.dataset.src===e.src);if(!im){im=document.createElement('img');im.alt=e.caption||'Neon Vale';im.dataset.src=e.src;im.src=e.src;art.insertBefore(im,cap)}
+ art.querySelectorAll('img').forEach(x=>x.classList.toggle('show',x===im));cap.textContent=e.caption};
+const forRec=i=>A.rec[i]&&A.rec[i].length?A.rec[i]:A.cover;
+const dress=()=>{sl.forEach((b,i)=>{const l=A.rec[i]||[],d=b.querySelector('.disc');if(l.length){d.classList.add('pic');d.style.backgroundImage='url("'+l[0].src+'")'}});
+ if(r>=0)label();show(r>=0?forRec(r):(A.cover.length?A.cover:A.rec.flat().slice(0,1)))};
+const label=()=>{const l=forRec(r);if(l.length){lab.classList.add('pic');lab.style.backgroundImage='url("'+l[0].src+'")'}else{lab.classList.remove('pic');lab.style.backgroundImage=''}};
+(async()=>{let m=null;try{const q=await fetch('art/art.json',{cache:'no-cache'});if(q.ok)m=await q.json()}catch(e){}
+ if(!m)m={cover:'art/cover.jpg',records:[['art/ch1.jpg'],['art/ch2.jpg']]};
+ A.cover=await keep(norm(m.cover));const rs=m.records||[];A.rec=await Promise.all(T.map((_,i)=>keep(norm(rs[i]))));dress()})();
+const f=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const total=()=>D[r].reduce((x,y)=>x+y,0);
+const before=()=>D[r].slice(0,p).reduce((x,y)=>x+y,0);
+const nx=()=>{next.disabled=r<0||(!all&&p>=D[r].length-1)};
+const ui=()=>{if(r<0)return;const t=before()+(P.currentTime||0),n=D[r].length;fill.style.width=Math.min(t/total()*100,100)+'%';nn.textContent=(all?'On repeat  ·  ':'')+(n>1?'Side '+(p+1)+' of '+n+'  ·  ':'')+f(t)+' / '+f(total());ls.textContent=n>1?'Side '+(p+1):'Side A'};
+const state=s=>{deck.classList.toggle('playing',s==='play');deck.classList.toggle('paused',s==='pause');play.innerHTML=s==='play'?'&#10074;&#10074;':'&#9654;';play.setAttribute('aria-label',s==='play'?'Pause':'Play');allb.classList.toggle('on',all);if('mediaSession' in navigator)navigator.mediaSession.playbackState=s==='play'?'playing':'paused'};
+const meta=()=>{if(!('mediaSession' in navigator)||!window.MediaMetadata)return;const l=forRec(r);const o={title:T[r]+', side '+(p+1),artist:'Miles',album:'Neon Vale'+(all?', on repeat':'')};if(l.length)o.artwork=[{src:new URL(l[0].src,location.href).href}];navigator.mediaSession.metadata=new MediaMetadata(o)};
+const start=()=>{P.play().then(()=>state('play')).catch(()=>state('pause'))};
+const setT=(i,k,off,go)=>{const nr=i!==r;r=i;p=k;P.src=S[i][k];if(off>0)P.addEventListener('loadedmetadata',()=>{P.currentTime=off;ui()},{once:true});P.load();deck.classList.add('loaded');lt.textContent=SH[i];nt.textContent=T[i];sl.forEach((b,j)=>b.classList.toggle('on',j===i));play.disabled=stop.disabled=false;nx();meta();label();if(nr)show(forRec(i));if(go)start();else state('pause');ui()};
+const adv=()=>{if(p<D[r].length-1)setT(r,p+1,0,true);else if(all)setT((r+1)%N,0,0,true)};
+P.addEventListener('timeupdate',ui);
+P.addEventListener('ended',()=>{if(p<D[r].length-1||all){adv();return}setT(r,0,0,false);state('stop');nn.textContent='The needle lifts. '+f(total());fill.style.width='100%'});
+P.addEventListener('error',()=>{if(all&&P.src)setTimeout(adv,800)});
+const toggle=()=>{if(r<0)return;if(P.paused)start();else{P.pause();state('pause')}};
+sl.forEach((b,i)=>b.onclick=()=>{if(i===r&&!all){toggle();return}all=false;setT(i,0,0,true);deck.scrollIntoView({behavior:'smooth',block:'start'})});
+allb.onclick=()=>{if(all){toggle();return}all=true;setT(0,0,0,true);deck.scrollIntoView({behavior:'smooth',block:'start'})};
+play.onclick=toggle;$('vinyl').onclick=toggle;
+stop.onclick=()=>{if(r<0)return;P.pause();all=false;setT(r,0,0,false);state('stop')};
+next.onclick=()=>{if(r>=0&&!next.disabled)adv()};
+const seek=e=>{if(r<0)return;const q=Math.min(Math.max((e.clientX-bar.getBoundingClientRect().left)/bar.offsetWidth,0),1)*total();let acc=0,k=0;while(k<D[r].length-1&&q>acc+D[r][k]){acc+=D[r][k];k++}const was=!P.paused;if(k===p&&P.readyState>0){P.currentTime=q-acc;ui()}else setT(r,k,q-acc,was)};
+bar.onpointerdown=e=>{bar.setPointerCapture(e.pointerId);seek(e)};
+if('mediaSession' in navigator){const m=navigator.mediaSession;try{m.setActionHandler('play',()=>{if(r>=0)start()});m.setActionHandler('pause',()=>{P.pause();state('pause')});m.setActionHandler('nexttrack',()=>next.onclick());m.setActionHandler('stop',()=>stop.onclick())}catch(e){}}
+})()</script>
+</body></html>
