@@ -95,26 +95,28 @@ h1{font-family:var(--serif);font-weight:500;font-size:30px;margin:0 0 6px}
   </div>
 </div>
 
-<button class="allb" id="all" type="button"><i class="moon"></i><div><b>Play everything, on repeat</b><span>Both chapters in a row, then from the start again until you stop it.</span><em>About 33 min a round, no end</em></div></button>
+<button class="allb" id="all" type="button"><i class="moon"></i><div><b>Play everything, on repeat</b><span>All four chapters in a row, then from the start again until you stop it.</span><em>About 64 min a round, no end</em></div></button>
 
 <p class="group">The chapters</p>
 <div class="crate">
   <button class="sleeve" type="button" data-r="0"><i class="disc"></i><div><b>Chapter One: The Witness with the Lens</b><span>Told by Miles. Neon in the river, a Nikon F3, and the man under the one working lamp.</span><em>17:23, 12 sides</em></div></button>
   <button class="sleeve" type="button" data-r="1"><i class="disc"></i><div><b>Chapter Two: The Same Fall</b><span>Told by Mary. The night run, the word "Hey", an umbrella under the yellow light.</span><em>15:48, 10 sides</em></div></button>
+  <button class="sleeve" type="button" data-r="2"><i class="disc"></i><div><b>Chapter Three: The Darkroom</b><span>Told by Miles. Red safelight, frame twenty-five, a sheet of paper in the wind and an umbrella at the top of the stairs.</span><em>15:13, 10 sides</em></div></button>
+  <button class="sleeve" type="button" data-r="3"><i class="disc"></i><div><b>Chapter Four: The Statement</b><span>Told by Mary. Room 4 at the Second Precinct, Detective Vassos, and the word she will not let them change.</span><em>15:07, 9 sides</em></div></button>
 </div>
 </div>
 <audio id="player" preload="auto" playsinline></audio>
 <script>(()=>{
-const T=['Chapter One: The Witness with the Lens','Chapter Two: The Same Fall'];
-const SH=['The Witness with the Lens','The Same Fall'];
-const D=[[53.8,61.4,67.8,95.1,117.3,111.5,110.6,95.3,98.5,95.8,77.0,59.6],[94.1,109.8,105.2,90.1,86.9,97.5,58.5,98.5,99.4,108.6]];
+const T=['Chapter One: The Witness with the Lens','Chapter Two: The Same Fall','Chapter Three: The Darkroom','Chapter Four: The Statement'];
+const SH=['The Witness with the Lens','The Same Fall','The Darkroom','The Statement'];
+const D=[[53.8,61.4,67.8,95.1,117.3,111.5,110.6,95.3,98.5,95.8,77.0,59.6],[94.1,109.8,105.2,90.1,86.9,97.5,58.5,98.5,99.4,108.6],[93.6,87.0,95.4,100.8,100.2,89.8,88.0,92.9,109.2,56.8],[119.0,95.6,103.2,107.5,104.1,95.2,107.8,105.7,69.4]];
 const S=D.map((d,i)=>d.map((_,k)=>'audio/ch'+(i+1)+'-'+String(k+1).padStart(2,'0')+'.mp3'));
 const P=document.getElementById('player'),N=T.length;
 const $=id=>document.getElementById(id),deck=$('deck'),play=$('play'),stop=$('stop'),next=$('next'),fill=$('fill'),bar=$('bar'),nt=$('nt'),nn=$('nn'),lt=$('lt'),ls=$('ls'),allb=$('all'),lab=$('lab'),art=$('art'),cap=$('cap');
 const sl=[...document.querySelectorAll('.sleeve')];
 let r=-1,p=0,all=false;
-/* Pictures: art/art.json lists them; if it is missing, art/cover.jpg, art/ch1.jpg and art/ch2.jpg are tried. Missing pictures are simply skipped. */
-let A={cover:[],rec:[[],[]]},shown=null,slide=0,timer=null;
+/* Pictures: art/art.json lists them; if it is missing, art/cover.jpg, art/ch1.jpg to art/ch4.jpg are tried. Missing pictures are simply skipped. */
+let A={cover:[],rec:[[],[],[],[]]},shown=null,slide=0,timer=null;
 const ok=src=>new Promise(res=>{const im=new Image();im.onload=()=>res(true);im.onerror=()=>res(false);im.src=src});
 const norm=x=>(Array.isArray(x)?x:x?[x]:[]).map(e=>typeof e==='string'?{src:e,caption:''}:{src:e.src,caption:e.caption||''});
 const keep=async l=>{const out=[];for(const e of l)if(await ok(e.src))out.push(e);return out};
@@ -127,7 +129,7 @@ const dress=()=>{sl.forEach((b,i)=>{const l=A.rec[i]||[],d=b.querySelector('.dis
  if(r>=0)label();show(r>=0?forRec(r):(A.cover.length?A.cover:A.rec.flat().slice(0,1)))};
 const label=()=>{const l=forRec(r);if(l.length){lab.classList.add('pic');lab.style.backgroundImage='url("'+l[0].src+'")'}else{lab.classList.remove('pic');lab.style.backgroundImage=''}};
 (async()=>{let m=null;try{const q=await fetch('art/art.json',{cache:'no-cache'});if(q.ok)m=await q.json()}catch(e){}
- if(!m)m={cover:'art/cover.jpg',records:[['art/ch1.jpg'],['art/ch2.jpg']]};
+ if(!m)m={cover:'art/cover.jpg',records:[['art/ch1.jpg'],['art/ch2.jpg'],['art/ch3.jpg'],['art/ch4.jpg']]};
  A.cover=await keep(norm(m.cover));const rs=m.records||[];A.rec=await Promise.all(T.map((_,i)=>keep(norm(rs[i]))));dress()})();
 const f=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const total=()=>D[r].reduce((x,y)=>x+y,0);
